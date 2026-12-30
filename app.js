@@ -32,6 +32,7 @@ async function shrink(file, max, square){
   c.getContext("2d").drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, 0, 0, c.width, c.height);
   return c.toDataURL("image/jpeg", .8);
 }
+A.shrink = shrink;
 const fail = e => alert("Gagal: " + (e.code || e.message));
 
 function drawAccount(){
@@ -44,7 +45,8 @@ function drawAccount(){
   $("adminDenied").hidden = A.admin;
   if(!u) return;
   $("profilePhoto").src = photo || "";
-  if(document.activeElement !== $("profileName")) $("profileName").value = p?.name || "";
+  const input = $("profileName"), key = u.uid + (p?.name || "");
+  if(input.dataset.key !== key){ input.dataset.key = key; input.value = p?.name || ""; }
   if(A.admin) drawMembers();
 }
 
@@ -121,15 +123,6 @@ async function start(){
 
 $("profileLogin").onclick = () => A.db && A.login();
 $("profileLogout").onclick = () => firebase.auth().signOut();
-$("profileSave").onclick = async () => {
-  const name = $("profileName").value.trim().replace(/\s+/g, " "), uid = A.user.uid, old = A.profile?.name;
-  const note = $("profileNote");
-  if(!/^[A-Za-z0-9_ ]{3,20}$/.test(name)) return note.textContent = "Nama 3–20 karakter: huruf, angka, spasi, atau _.";
-  const up = {[`profiles/${uid}/name`]: name, [`usernames/${name.toLowerCase()}`]: uid};
-  if(old && old.toLowerCase() !== name.toLowerCase()) up[`usernames/${old.toLowerCase()}`] = null;
-  try{ await A.db.ref().update(up); note.textContent = ""; toast("Nama berhasil diganti."); }
-  catch(e){ note.textContent = "Nama sudah dipakai orang lain."; }
-};
 $("profileFile").onchange = async e => {
   if(!e.target.files[0]) return;
   if(!A.profile) return $("profileNote").textContent = "Simpan nama dulu, baru ganti foto.";

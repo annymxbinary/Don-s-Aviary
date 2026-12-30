@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 
@@ -111,25 +111,45 @@
       <div class="page-head"><h1 class="page-title">Profil</h1></div>
       <div class="account">
         <button class="filter-btn" id="profileLogin">Masuk dengan Google</button>
-        <div class="account" id="profileBox" hidden>
-          <div class="profile-card">
-            <img id="profilePhoto" class="account-photo" alt="Foto profil">
-            <h2 id="cardName"></h2><span id="badge" class="badge"></span><small id="joined"></small>
-            <img id="skin" alt="Skin Minecraft" width="90" hidden>
+        <div class="settings" id="profileBox" hidden>
+          <aside class="side">
+            <div class="profile-card">
+              <div class="photo-wrap">
+                <img id="profilePhoto" class="account-photo" alt="Foto profil">
+                <label class="photo-edit" title="Ganti foto">✎<input type="file" id="profileFile" accept="image/*" hidden></label>
+              </div>
+              <h2 id="cardName"></h2><span id="badge" class="badge"></span><small id="joined"></small>
+              <img id="skin" alt="Skin Minecraft" width="70" hidden>
+            </div>
+            <nav class="menu" aria-label="Menu profil">
+              <button class="menu-item on" data-tab="tabAkun"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Akun</button>
+              <button class="menu-item" data-tab="tabMc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 9h2M14 9h2M10 13h4v4M10 17v-4"/></svg>Minecraft</button>
+              <button class="menu-item" data-tab="tabSos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>Sosial media</button>
+              <hr>
+              <a href="#admin" class="menu-item" id="adminLink" data-page="admin" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.500 8-8 10-4.500-2-8-5-8-10V6z"/></svg>Panel admin</a>
+              <button class="menu-item danger" id="profileLogout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg>Keluar akun</button>
+            </nav>
+          </aside>
+          <div class="content">
+            <div class="panel" id="tabAkun">
+              <h2>Akun</h2>
+              <label>Nama unik<input id="profileName" maxlength="20" placeholder="3–20 karakter"></label>
+              <label>Bio / kata-kata<textarea id="bio" maxlength="150" rows="3"></textarea></label>
+            </div>
+            <div class="panel" id="tabMc" hidden>
+              <h2>Minecraft</h2>
+              <label>Username<input id="mcName" maxlength="20"></label>
+              <label>Platform<select id="mcPlatform"><option>Java</option><option>Bedrock</option></select></label>
+            </div>
+            <div class="panel" id="tabSos" hidden>
+              <h2>Sosial media</h2>
+              <label>TikTok<input id="tiktok" maxlength="30" placeholder="username"></label>
+              <label>Instagram<input id="instagram" maxlength="30" placeholder="username"></label>
+              <button class="filter-btn" id="discordBtn">Hubungkan akun Discord</button>
+            </div>
+            <p id="profileNote" aria-live="polite"></p>
+            <button class="filter-btn active" id="detailSave">Simpan perubahan</button>
           </div>
-          <label class="filter-btn">Ganti foto<input type="file" id="profileFile" accept="image/*" hidden></label>
-          <input id="profileName" maxlength="20" placeholder="Nama unik kamu" aria-label="Nama">
-          <button class="filter-btn active" id="profileSave">Simpan nama</button>
-          <input id="mcName" maxlength="20" placeholder="Username Minecraft" aria-label="Username Minecraft">
-          <select id="mcPlatform" aria-label="Platform"><option>Java</option><option>Bedrock</option></select>
-          <textarea id="bio" maxlength="150" rows="3" placeholder="Bio / kata-kata kamu" aria-label="Bio"></textarea>
-          <input id="tiktok" maxlength="30" placeholder="Username TikTok" aria-label="TikTok">
-          <input id="instagram" maxlength="30" placeholder="Username Instagram" aria-label="Instagram">
-          <button class="filter-btn active" id="detailSave">Simpan profil</button>
-          <button class="filter-btn" id="discordBtn">Hubungkan akun Discord</button>
-          <p id="profileNote" aria-live="polite"></p>
-          <a href="#admin" class="filter-btn" id="adminLink" data-page="admin" hidden>Panel admin</a>
-          <button class="filter-btn" id="profileLogout">Keluar akun</button>
         </div>
       </div>
     </section>
@@ -161,11 +181,11 @@
     Copyright &copy; 2026 | Don's Aviary — All Rights Reserved.
   </footer>
 
-  <script src="script.js?v=9"></script>
-  <script src="config.js?v=9"></script>
-  <script src="app.js?v=9"></script>
-  <script src="discord-config.js?v=9"></script>
-  <script src="profile.js?v=9"></script>
-  <script src="chat.js?v=9"></script>
+  <script src="script.js?v=11"></script>
+  <script src="config.js?v=11"></script>
+  <script src="app.js?v=11"></script>
+  <script src="discord-config.js?v=11"></script>
+  <script src="profile.js?v=11"></script>
+  <script src="chat.js?v=11"></script>
 </body>
 </html>
