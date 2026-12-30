@@ -1,9 +1,9 @@
 /* ========================= DATA (ganti dengan data asli) ========================= */
 const heroImages = [
-  "https://picsum.photos/seed/aviary1/1600/900",
-  "https://picsum.photos/seed/aviary2/1600/900",
-  "https://picsum.photos/seed/aviary3/1600/900",
-  "https://picsum.photos/seed/aviary4/1600/900"
+  "https://imgur.com/mTCHcRC",
+  "https://imgur.com/iMXwEZP",
+  "https://imgur.com/UGLzXsi",
+  "https://imgur.com/CFdAj4q"
 ];
 
 const members = Array.from({ length: 20 }, (_, i) => ({
