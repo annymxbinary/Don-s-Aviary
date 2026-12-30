@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 
@@ -112,10 +112,21 @@
       <div class="account">
         <button class="filter-btn" id="profileLogin">Masuk dengan Google</button>
         <div class="account" id="profileBox" hidden>
-          <img id="profilePhoto" class="account-photo" alt="Foto profil">
+          <div class="profile-card">
+            <img id="profilePhoto" class="account-photo" alt="Foto profil">
+            <h2 id="cardName"></h2><span id="badge" class="badge"></span><small id="joined"></small>
+            <img id="skin" alt="Skin Minecraft" width="90" hidden>
+          </div>
           <label class="filter-btn">Ganti foto<input type="file" id="profileFile" accept="image/*" hidden></label>
           <input id="profileName" maxlength="20" placeholder="Nama unik kamu" aria-label="Nama">
           <button class="filter-btn active" id="profileSave">Simpan nama</button>
+          <input id="mcName" maxlength="20" placeholder="Username Minecraft" aria-label="Username Minecraft">
+          <select id="mcPlatform" aria-label="Platform"><option>Java</option><option>Bedrock</option></select>
+          <textarea id="bio" maxlength="150" rows="3" placeholder="Bio / kata-kata kamu" aria-label="Bio"></textarea>
+          <input id="tiktok" maxlength="30" placeholder="Username TikTok" aria-label="TikTok">
+          <input id="instagram" maxlength="30" placeholder="Username Instagram" aria-label="Instagram">
+          <button class="filter-btn active" id="detailSave">Simpan profil</button>
+          <button class="filter-btn" id="discordBtn">Hubungkan akun Discord</button>
           <p id="profileNote" aria-live="polite"></p>
           <a href="#admin" class="filter-btn" id="adminLink" data-page="admin" hidden>Panel admin</a>
           <button class="filter-btn" id="profileLogout">Keluar akun</button>
@@ -133,6 +144,7 @@
           <input id="uploadTitle" maxlength="60" placeholder="Judul foto">
           <select id="uploadCategory" aria-label="Kategori"><option>fotbar</option><option>kolaborasi</option><option>personal</option></select>
           <button class="filter-btn active" id="uploadBtn">Unggah</button>
+          <button class="filter-btn" id="clearChat">Hapus semua chat</button>
           <h2>Member</h2>
         </div>
         <div id="memberList"></div>
@@ -149,9 +161,11 @@
     Copyright &copy; 2026 | Don's Aviary — All Rights Reserved.
   </footer>
 
-  <script src="script.js?v=7"></script>
-  <script src="config.js?v=7"></script>
-  <script src="app.js?v=7"></script>
-  <script src="chat.js?v=7"></script>
+  <script src="script.js?v=9"></script>
+  <script src="config.js?v=9"></script>
+  <script src="app.js?v=9"></script>
+  <script src="discord-config.js?v=9"></script>
+  <script src="profile.js?v=9"></script>
+  <script src="chat.js?v=9"></script>
 </body>
 </html>

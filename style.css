@@ -669,3 +669,20 @@ html body :is(.filter-btn,.hero-btn,.theme-toggle,.chat-head button,.chat-form b
 @keyframes toastOut{to{opacity:0;transform:translateY(-16px);}}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal;}
 .theme-fade *{transition:background-color .5s,color .5s,border-color .5s!important;}
+
+/* active bar dark theme: isi emas, teks hitam */
+html[data-theme="dark"] .navbar .nav-indicator{
+  background:rgba(255,227,135,.9);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),3px 4px 14px rgba(245,213,99,.3);
+}
+html[data-theme="dark"] .navbar .nav-link.active{color:#000;text-shadow:none;}
+
+/* kartu profil */
+.profile-card{display:flex;flex-direction:column;align-items:center;gap:6px;width:min(340px,100%);padding:22px;border-radius:28px;background:var(--bg-soft);box-shadow:inset 0 0 0 1px rgba(239,210,122,.5),6px 8px 22px rgba(249,214,96,.22);}
+.profile-card [hidden]{display:none;}
+.badge{padding:2px 14px;border-radius:999px;background:#ffe387;color:#2b2408;font-size:.75rem;font-weight:600;}
+.account textarea{font:inherit;width:min(340px,100%);padding:12px 16px;border-radius:18px;border:1px solid var(--accent);background:var(--bg);color:var(--text);resize:vertical;}
+.member-quote{white-space:pre-line;}
+.member-links{position:absolute;top:12%;left:0;right:0;z-index:2;display:flex;justify-content:center;gap:8px;font-size:.75rem;opacity:0;pointer-events:none;}
+.member-card.active .member-links{opacity:1;pointer-events:auto;}
+.member-links a{text-decoration:underline;}
