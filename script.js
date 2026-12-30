@@ -1,9 +1,9 @@
 /* ========================= DATA (ganti dengan data asli) ========================= */
 const heroImages = [
-  "https://imgur.com/mTCHcRC",
-  "https://imgur.com/iMXwEZP",
-  "https://imgur.com/UGLzXsi",
-  "https://imgur.com/CFdAj4q"
+  "https://cdn.discordapp.com/attachments/1579132703373008976/1587847204167622707/image1.png?ex=6b366d72&is=6b351bf2&hm=3bad4f0ec08d8bed6fac9d7214aa2b66a2a5d55af2cbd6b29a8488254b2ef634&",
+  "https://cdn.discordapp.com/attachments/1579132703373008976/1587847203509112985/image2.png?ex=6b366d72&is=6b351bf2&hm=f84354213648e2ce61af00a51fc349648088d2c26ba9cbb6ad3d7454918af5ad&",
+  "https://cdn.discordapp.com/attachments/1579132703373008976/1587847202989015152/image3.png?ex=6b366d71&is=6b351bf1&hm=cb1fcbc2134d40449fdf48948096518b8e88495656e49a1b0e76f57cf44e2538&",
+  "https://cdn.discordapp.com/attachments/1579132703373008976/1587847202502615121/image_4.png?ex=6b366d71&is=6b351bf1&hm=29f3be6ed2ff97bd7b333c3066c132766082df93574260305bad06ff0e0d667a&"
 ];
 
 const members = Array.from({ length: 20 }, (_, i) => ({
