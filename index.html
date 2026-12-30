@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 
@@ -20,7 +20,7 @@
       <a href="#members" class="nav-link" data-page="members">Members</a>
       <a href="#gallery" class="nav-link" data-page="gallery">Gallery</a>
     </div>
-    <button class="theme-toggle" id="themeToggle" aria-label="Ganti tema">Light</button>
+    <div class="nav-right"><button class="theme-toggle" id="themeToggle" aria-label="Ganti tema">Light</button><a href="#profile" class="nav-profile" id="navProfile" data-page="profile" aria-label="Profil">👤</a></div>
   </nav>
 
   <main>
@@ -107,6 +107,37 @@
       </div>
       <div class="gallery-grid" id="galleryGrid"></div>
     </section>
+    <section class="page" id="profile">
+      <div class="page-head"><h1 class="page-title">Profil</h1></div>
+      <div class="account">
+        <button class="filter-btn" id="profileLogin">Masuk dengan Google</button>
+        <div class="account" id="profileBox" hidden>
+          <img id="profilePhoto" class="account-photo" alt="Foto profil">
+          <label class="filter-btn">Ganti foto<input type="file" id="profileFile" accept="image/*" hidden></label>
+          <input id="profileName" maxlength="20" placeholder="Nama unik kamu" aria-label="Nama">
+          <button class="filter-btn active" id="profileSave">Simpan nama</button>
+          <p id="profileNote" aria-live="polite"></p>
+          <a href="#admin" class="filter-btn" id="adminLink" data-page="admin" hidden>Panel admin</a>
+          <button class="filter-btn" id="profileLogout">Keluar akun</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="admin">
+      <div class="page-head"><h1 class="page-title">Panel admin</h1></div>
+      <p class="account" id="adminDenied">Halaman ini khusus admin.</p>
+      <div id="adminBox" hidden>
+        <div class="account">
+          <h2>Tambah foto gallery</h2>
+          <input type="file" id="uploadFile" accept="image/*" aria-label="Foto">
+          <input id="uploadTitle" maxlength="60" placeholder="Judul foto">
+          <select id="uploadCategory" aria-label="Kategori"><option>fotbar</option><option>kolaborasi</option><option>personal</option></select>
+          <button class="filter-btn active" id="uploadBtn">Unggah</button>
+          <h2>Member</h2>
+        </div>
+        <div id="memberList"></div>
+      </div>
+    </section>
   </main>
 
   <!-- LIGHTBOX -->
@@ -118,8 +149,9 @@
     Copyright &copy; 2026 | Don's Aviary — All Rights Reserved.
   </footer>
 
-  <script src="script.js"></script>
-  <script src="config.js?v=4"></script>
-  <script src="chat.js?v=4"></script>
+  <script src="script.js?v=5"></script>
+  <script src="config.js?v=5"></script>
+  <script src="app.js?v=5"></script>
+  <script src="chat.js?v=5"></script>
 </body>
 </html>

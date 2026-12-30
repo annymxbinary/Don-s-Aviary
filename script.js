@@ -151,11 +151,11 @@ document.addEventListener("keydown",e=>{
 /* ========================= NAVIGATION ========================= */
 const navLinks=document.querySelectorAll(".nav-link");
 const indicator=document.getElementById("navIndicator");
-const pages=["home","members","gallery"];
+const pages=["home","members","gallery","profile","admin"];
 
 function moveIndicator(){
   const active=document.querySelector(".nav-link.active");
-  if(!active) return;
+  if(!active){ indicator.style.width="0px"; return; }
   indicator.style.left=`${active.offsetLeft}px`;
   indicator.style.width=`${active.offsetWidth}px`;
 }

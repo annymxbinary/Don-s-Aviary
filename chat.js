@@ -12,6 +12,7 @@ document.body.insertAdjacentHTML("beforeend", `
       <h2>Obrolan umum</h2>
       <div>
         <button id="chatLogout" title="Keluar akun" aria-label="Keluar akun" hidden>⎋</button>
+        <button id="chatFull" aria-label="Layar penuh" title="Layar penuh">⛶</button>
         <button id="chatClose" aria-label="Tutup obrolan">✕</button>
       </div>
     </header>
@@ -31,15 +32,21 @@ document.body.insertAdjacentHTML("beforeend", `
 const $ = id => document.getElementById(id);
 const panel = $("chatPanel"), list = $("chatList"), status = $("chatStatus");
 const openBtn = $("chatOpen"), loginBtn = $("chatLogin"), chatForm = $("chatForm");
-let user = null, db = null, auth = null;
+const A = window.Aviary;
+let ref = null;
 let messages = {}, connected = false;
 let replyTo = null, historyLoaded = false;
 const nodes = new Map();   // elemen pesan yang sudah dibuat
 
 function showView(){
-  loginBtn.hidden = !!user;
-  chatForm.hidden = $("chatLogout").hidden = !user;
-  $("chatReplyBar").hidden = !user || !replyTo;
+  const u = A.user, named = !!A.profile, muted = A.muted();
+  loginBtn.hidden = !!u && named;
+  loginBtn.textContent = u ? "Pilih nama di Profil dulu" : "Masuk dengan Google";
+  chatForm.hidden = !u || !named;
+  $("chatLogout").hidden = !u;
+  $("chatText").disabled = muted;
+  $("chatText").placeholder = muted ? `Di-mute s.d. ${A.when(A.mute)}` : "Tulis pesan";
+  $("chatReplyBar").hidden = chatForm.hidden || !replyTo;
 }
 
 function setReply(target){
@@ -67,9 +74,10 @@ function createMessage(key, m){
   const meta = document.createElement("small");
   const jam = new Date(m.time).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
   meta.textContent = `${m.name} · ${jam}`;
-  if(m.photo){
+  const avatar = A.profiles[m.uid]?.photo || m.photo;
+  if(avatar){
     const photo = document.createElement("img");
-    photo.src = m.photo; photo.alt = ""; photo.referrerPolicy = "no-referrer";
+    photo.src = avatar; photo.alt = ""; photo.referrerPolicy = "no-referrer";
     meta.prepend(photo);
   }
 
@@ -93,7 +101,7 @@ function createMessage(key, m){
   text.textContent = m.text;              // textContent: aman dari kode sisipan
   bubble.appendChild(text);
 
-  const reply = () => user && setReply({ id:key, name:m.name, text:Array.from(m.text).slice(0,80).join("") });
+  const reply = () => A.profile && setReply({ id:key, name:m.name, text:Array.from(m.text).slice(0,80).join("") });
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "chat-reply";
@@ -101,6 +109,12 @@ function createMessage(key, m){
   btn.setAttribute("aria-label", `Balas pesan ${m.name}`);
   btn.addEventListener("click", reply);
   row.append(bubble, btn);
+  if(A.admin){
+    const del = document.createElement("button");
+    del.type = "button"; del.className = "chat-reply"; del.textContent = "🗑"; del.setAttribute("aria-label","Hapus pesan");
+    del.addEventListener("click", () => A.db.ref("messages/" + key).remove());
+    row.append(del);
+  }
   item.append(meta, row);
 
   /* geser ke kanan untuk membalas (layar sentuh) */
@@ -137,7 +151,7 @@ function render(){
       nodes.set(k, item);
       if(historyLoaded){ item.classList.add("new"); hasNew = true; }
     }
-    item.classList.toggle("mine", !!user && m.uid === user.uid);
+    item.classList.toggle("mine", !!A.user && m.uid === A.user.uid);
     /* nama & jam hanya di pesan pertama dari orang yang sama */
     const sender = m.uid || m.name;
     item.classList.toggle("grouped", sender === previous);
@@ -156,79 +170,58 @@ function render(){
   if(nearBottom && hasNew) list.scrollTo({ top:list.scrollHeight, behavior:"smooth" });
 }
 
-const SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
-const loadScript = file => new Promise((ok, fail) => {
-  const s = document.createElement("script");
-  s.src = SDK + file; s.onload = ok; s.onerror = () => { s.remove(); fail(); };
-  document.head.appendChild(s);
-});
-
-/* Firebase baru dimuat saat obrolan pertama kali dibuka */
-async function connect(){
-  if(connected) return;
-  connected = true;
-  loginBtn.disabled = true;
-  status.textContent = "Menghubungkan…";
-  try{
-    await loadScript("firebase-app-compat.js");
-    await loadScript("firebase-auth-compat.js");
-    await loadScript("firebase-database-compat.js");
-    if(!firebase.apps.length) firebase.initializeApp(window.AVIARY_FIREBASE);
-    auth = firebase.auth();
-    db = firebase.database();
-  }catch(err){
-    connected = false;
-    status.textContent = "Gagal terhubung. Tutup lalu buka lagi obrolannya.";
-    return;
+/* dengarkan pesan hanya jika login dan tidak diblokir */
+let listening = "";
+function sync(){
+  const want = A.user && !A.banned() ? A.user.uid : "";
+  if(want !== listening){
+    if(ref) ref.off();
+    ref = null; messages = {}; historyLoaded = false; listening = want;
+    if(want){
+      ref = A.db.ref("messages").limitToLast(100);
+      ref.on("value", snap => { messages = snap.val() || {}; render(); historyLoaded = true; },
+        () => { listening = ""; status.textContent = "Obrolan tidak bisa dimuat."; });
+    }
   }
-  status.textContent = "";
-  loginBtn.disabled = false;
-  auth.onAuthStateChanged(u => {
-    user = u;
-    if(!u) setReply(null);
-    showView();
-    if(historyLoaded) render();
-  });
-  db.ref("messages").limitToLast(100).on("value", snap => {
-    messages = snap.val() || {};
-    render();
-    historyLoaded = true;
-  }, () => status.textContent = "Pesan tidak bisa dimuat. Cek Rules database.");
+  /* gambar ulang supaya foto & tombol admin ikut berubah */
+  const old = historyLoaded; historyLoaded = false; nodes.clear(); render(); historyLoaded = old;
+  if(!A.user) setReply(null);
+  if(A.banned() && !panel.hidden) toggle(false);
+  showView(); showCooldown();
 }
+A.on(sync);
 
-loginBtn.addEventListener("click", async () => {
-  if(!auth) return;
-  status.textContent = "";
-  try{
-    await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
-  }catch(err){
-    status.textContent =
-      err.code === "auth/unauthorized-domain" ? "Domain ini belum didaftarkan di Firebase." :
-      err.code === "auth/popup-blocked" ? "Popup diblokir. Izinkan popup lalu coba lagi." :
-      `Login gagal (${err.code}).`;
-  }
+loginBtn.addEventListener("click", () => {
+  if(!A.db) return;
+  if(!A.user) return A.login();
+  toggle(false);
+  document.getElementById("navProfile").click();
 });
-$("chatLogout").addEventListener("click", () => auth.signOut());
+$("chatLogout").addEventListener("click", () => firebase.auth().signOut());
+$("chatFull").addEventListener("click", () => panel.classList.toggle("full"));
 
-/* pesan + waktu kirim ditulis sekaligus, supaya Rules bisa memaksa cooldown */
 function send(text, reply){
-  const id = db.ref("messages").push().key;
+  const id = A.db.ref("messages").push().key;
   const time = firebase.database.ServerValue.TIMESTAMP;
-  const message = { uid:user.uid, name:user.displayName || "Tanpa nama", text, time };
-  if(user.photoURL) message.photo = user.photoURL;
+  const message = { uid:A.user.uid, name:A.profile.name, text, time };
   if(reply) message.reply = reply;
-  return db.ref().update({ [`messages/${id}`]: message, [`users/${user.uid}/lastSent`]: time });
+  return A.db.ref().update({ [`messages/${id}`]: message, [`users/${A.user.uid}/lastSent`]: time });
 }
 
 let closeTimer;
 function toggle(open){
   clearTimeout(closeTimer);
+  if(open && A.banned()){
+    openBtn.textContent = `Diblokir s.d. ${A.when(A.ban)}`;
+    setTimeout(() => openBtn.textContent = "Obrolan", 4000);
+    return;
+  }
   openBtn.setAttribute("aria-expanded", open);
   if(open){
     panel.classList.remove("closing");
     panel.hidden = false;
     openBtn.hidden = true;
-    connect(); showView(); list.scrollTop = list.scrollHeight;
+    showView(); list.scrollTop = list.scrollHeight;
     return;
   }
   panel.classList.add("closing");
@@ -249,7 +242,7 @@ panel.addEventListener("keydown", e => {
 const COOLDOWN = 3000, SENT_KEY = "aviary-chat-terakhir";
 const sendBtn = $("chatSend");
 let cooldownTimer;
-const remaining = () => Math.max(0, COOLDOWN - (Date.now() - Number(store.get(SENT_KEY) || 0)));
+const remaining = () => A.admin ? 0 : Math.max(0, COOLDOWN - (Date.now() - Number(store.get(SENT_KEY) || 0)));
 function showCooldown(){
   clearTimeout(cooldownTimer);
   const left = remaining();
@@ -261,7 +254,7 @@ function showCooldown(){
 chatForm.addEventListener("submit", async e => {
   e.preventDefault();
   const input = $("chatText"), text = input.value.trim();
-  if(!user || !text || remaining() > 0) return;   // teks tetap ada, kirim setelah hitungan habis
+  if(!A.profile || A.muted() || !text || remaining() > 0) return;   // teks tetap ada, kirim setelah hitungan habis
   const reply = replyTo;
   store.set(SENT_KEY, Date.now());
   showCooldown();
