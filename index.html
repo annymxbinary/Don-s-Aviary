@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Don's Aviary</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <a href="#home" class="brand" data-page="home">Don's Aviary</a>
+    <div class="nav-links" id="navLinks">
+      <span class="nav-indicator" id="navIndicator"></span>
+      <a href="#home" class="nav-link active" data-page="home">Home</a>
+      <a href="#members" class="nav-link" data-page="members">Members</a>
+      <a href="#gallery" class="nav-link" data-page="gallery">Gallery</a>
+    </div>
+    <button class="theme-toggle" id="themeToggle" aria-label="Ganti tema">Dark</button>
+  </nav>
+
+  <main>
+    <!-- ========================= HOME ========================= -->
+    <section class="page active" id="home">
+      <header class="hero">
+        <div class="hero-bg" id="heroBg"></div>
+        <div class="particles" id="particles"></div>
+        <div class="hero-content">
+          <p class="hero-tag">Minecraft Community</p>
+          <h1 class="hero-title">Don's Aviary</h1>
+          <p class="hero-subtitle">Our minecraft friends, community, and family.</p>
+          <a href="#about" class="hero-btn" id="scrollBtn">Kenalan Yuk</a>
+        </div>
+      </header>
+
+      <div class="home-sections">
+        <section class="section" id="about">
+          <div class="page-head">
+            <h2 class="page-title reveal">Tentang Kami</h2>
+            <p class="page-sub reveal">Friends, community, and family in one place.</p>
+          </div>
+          <p class="about-text reveal">
+            Don's Aviary adalah komunitas Minecraft tempat para pemain berkumpul,
+            membangun, dan bertualang bersama. Lebih dari sekadar server,
+            kami adalah rumah bagi teman, sahabat, dan keluarga yang tumbuh
+            lewat setiap blok yang kami susun bersama.
+          </p>
+          <div class="features">
+            <div class="feature-card reveal" style="--d:.0s">
+              <h3>Friends</h3>
+              <p>Main bareng, ketawa bareng, dan saling bantu di setiap petualangan.</p>
+            </div>
+            <div class="feature-card reveal" style="--d:.12s">
+              <h3>Community</h3>
+              <p>Event rutin, project build bersama, dan foto bareng tiap momen spesial.</p>
+            </div>
+            <div class="feature-card reveal" style="--d:.24s">
+              <h3>Family</h3>
+              <p>Tempat yang hangat dan nyaman untuk semua member tanpa terkecuali.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="page-head">
+            <h2 class="page-title reveal">Temukan Kami</h2>
+            <p class="page-sub reveal">Follow our social media for the latest moments.</p>
+          </div>
+          <div class="socials">
+            <a class="social-card reveal" style="--d:.0s" href="https://www.tiktok.com/@USERNAME" target="_blank" rel="noopener">
+              <span class="social-icon">Tk</span>
+              <div><h3>TikTok</h3><p>@donsaviary</p></div>
+            </a>
+            <a class="social-card reveal" style="--d:.12s" href="https://www.instagram.com/USERNAME" target="_blank" rel="noopener">
+              <span class="social-icon">Ig</span>
+              <div><h3>Instagram</h3><p>@donsaviary</p></div>
+            </a>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ========================= MEMBERS ========================= -->
+    <section class="page" id="members">
+      <div class="page-head">
+        <h1 class="page-title">Member Area</h1>
+        <p class="page-sub">Arahkan kursor atau ketuk kartu untuk membaca pesan member.</p>
+      </div>
+      <div class="members-grid" id="membersGrid"></div>
+    </section>
+
+    <!-- ========================= GALLERY ========================= -->
+    <section class="page" id="gallery">
+      <div class="page-head">
+        <h1 class="page-title">Gallery</h1>
+        <p class="page-sub">Kumpulan momen fotbar, kolaborasi, dan personal.</p>
+      </div>
+      <div class="filters" id="filters">
+        <button class="filter-btn active" data-filter="all">Semua</button>
+        <button class="filter-btn" data-filter="fotbar">Fotbar</button>
+        <button class="filter-btn" data-filter="kolaborasi">Kolaborasi</button>
+        <button class="filter-btn" data-filter="personal">Personal</button>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </section>
+  </main>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lightbox">
+    <img id="lightboxImg" src="" alt="Foto galeri">
+  </div>
+
+  <footer class="footer">
+    Copyright &copy; 2026 | Don's Aviary — All Rights Reserved.
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
