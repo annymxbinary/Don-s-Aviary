@@ -632,3 +632,26 @@ a:focus-visible,button:focus-visible,.member-card:focus-visible{outline-color:#c
 .gallery-del{display:none;position:absolute;top:10px;right:10px;background:var(--bg);}
 .is-admin .gallery-del{display:block;}
 .chat-panel.full{inset:0;width:100%;height:100dvh;border-radius:0;padding-bottom:env(safe-area-inset-bottom,0px);}
+
+/* ========================= TOMBOL LIQUID GLASS ========================= */
+html[data-theme] body :is(.filter-btn,.hero-btn,.theme-toggle,.chat-open,.chat-google,.chat-head button,.chat-form button,.chat-reply,.chat-replybar button){
+  background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.03) 45%,rgba(255,255,255,.10));
+  backdrop-filter:blur(5px) saturate(140%);-webkit-backdrop-filter:blur(5px) saturate(140%);
+  border:0;border-radius:999px;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 -1px 1px rgba(255,255,255,.3),inset 0 0 0 1px rgba(239,210,122,.5),3px 5px 14px rgba(249,214,96,.25);
+}
+html[data-theme="dark"] body :is(.filter-btn,.hero-btn,.theme-toggle,.chat-open,.chat-google,.chat-head button,.chat-form button,.chat-reply,.chat-replybar button){
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.4),inset 0 -1px 1px rgba(255,255,255,.15),inset 0 0 0 1px rgba(255,217,122,.4),3px 5px 16px rgba(245,213,99,.18);
+}
+/* tombol utama / aktif: kaca bernuansa emas */
+html[data-theme] body :is(.filter-btn.active,.chat-google){
+  background:linear-gradient(180deg,rgba(255,227,135,.75),rgba(255,227,135,.45) 50%,rgba(255,227,135,.65));
+  color:#2b2408;
+}
+html[data-theme="dark"] body :is(.filter-btn.active,.chat-google){
+  background:linear-gradient(180deg,rgba(255,217,122,.24),rgba(255,217,122,.07) 50%,rgba(255,217,122,.16));
+  color:#ffe4a1;
+}
+/* di atas foto hero teks tetap putih */
+html[data-theme] body .hero-btn{color:#fff;}
+html body :is(.filter-btn,.hero-btn,.theme-toggle,.chat-head button,.chat-form button:not(:disabled)):active{transform:scale(.94);}
