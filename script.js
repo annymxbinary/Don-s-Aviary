@@ -33,9 +33,26 @@ function setTheme(t){
 }
 setTheme(localStorage.getItem("aviary-theme-pilihan") || "dark");
 themeToggle.addEventListener("click", () => {
+  const apply = () => {
   const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
   setTheme(next);
   localStorage.setItem("aviary-theme-pilihan", next);
+  };
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return apply();
+  if(!document.startViewTransition){        // browser lama: pudar halus
+    root.classList.add("theme-fade");
+    apply();
+    setTimeout(() => root.classList.remove("theme-fade"), 500);
+    return;
+  }
+  /* tema baru melebar melingkar dari tombol */
+  const r = themeToggle.getBoundingClientRect();
+  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  document.startViewTransition(apply).ready.then(() => root.animate(
+    { clipPath:[`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+    { duration:600, easing:"ease-in-out", pseudoElement:"::view-transition-new(root)" }
+  ));
 });
 
 /* ========================= RANDOM HERO ========================= */

@@ -4,6 +4,13 @@ const SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
 const load = f => new Promise((ok, no) => { const s = document.createElement("script"); s.src = SDK + f; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
 const $ = id => document.getElementById(id);
 const el = (tag, text, cls) => { const e = document.createElement(tag); if(text) e.textContent = text; if(cls) e.className = cls; return e; };
+function toast(text){
+  let box = $("toasts");
+  if(!box){ box = el("div"); box.id = "toasts"; box.setAttribute("role","status"); document.body.append(box); }
+  const t = el("div", "✓ " + text, "toast");
+  box.append(t);
+  setTimeout(() => { t.classList.add("out"); setTimeout(() => t.remove(), 300); }, 3000);
+}
 const A = window.Aviary = {
   user:null, admin:false, profiles:{}, ban:0, mute:0, db:null, listeners:[],
   on(fn){ this.listeners.push(fn); },
@@ -12,7 +19,7 @@ const A = window.Aviary = {
   banned(){ return !this.admin && this.ban > Date.now(); },
   muted(){ return !this.admin && this.mute > Date.now(); },
   when: t => new Date(t).toLocaleString("id-ID", {dateStyle:"short", timeStyle:"short"}),
-  login(){ return firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => alert("Login gagal: " + e.code)); }
+  login(){ return firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(r => toast(`Berhasil login, halo ${A.profiles[r.user.uid]?.name || r.user.displayName || "kawan"}!`)).catch(e => alert("Login gagal: " + e.code)); }
 };
 
 /* kecilkan foto di browser sebelum disimpan */
@@ -120,13 +127,13 @@ $("profileSave").onclick = async () => {
   if(!/^[A-Za-z0-9_ ]{3,20}$/.test(name)) return note.textContent = "Nama 3–20 karakter: huruf, angka, spasi, atau _.";
   const up = {[`profiles/${uid}/name`]: name, [`usernames/${name.toLowerCase()}`]: uid};
   if(old && old.toLowerCase() !== name.toLowerCase()) up[`usernames/${old.toLowerCase()}`] = null;
-  try{ await A.db.ref().update(up); note.textContent = "Nama tersimpan."; }
+  try{ await A.db.ref().update(up); note.textContent = ""; toast("Nama berhasil diganti."); }
   catch(e){ note.textContent = "Nama sudah dipakai orang lain."; }
 };
 $("profileFile").onchange = async e => {
   if(!e.target.files[0]) return;
   if(!A.profile) return $("profileNote").textContent = "Simpan nama dulu, baru ganti foto.";
-  try{ await A.db.ref(`profiles/${A.user.uid}/photo`).set(await shrink(e.target.files[0], 128, true)); }catch(err){ fail(err); }
+  try{ await A.db.ref(`profiles/${A.user.uid}/photo`).set(await shrink(e.target.files[0], 128, true)); toast("Foto profil berhasil diganti."); }catch(err){ fail(err); }
 };
 $("uploadBtn").onclick = async () => {
   const file = $("uploadFile").files[0], title = $("uploadTitle").value.trim();
@@ -134,7 +141,7 @@ $("uploadBtn").onclick = async () => {
   $("uploadBtn").disabled = true;
   try{
     await A.db.ref("gallery").push({src: await shrink(file, 1280), title, category: $("uploadCategory").value});
-    $("uploadFile").value = $("uploadTitle").value = ""; alert("Foto masuk ke gallery.");
+    $("uploadFile").value = $("uploadTitle").value = ""; toast("Foto berhasil ditambahkan ke gallery.");
   }catch(err){ fail(err); }
   $("uploadBtn").disabled = false;
 };

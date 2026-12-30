@@ -198,7 +198,18 @@ loginBtn.addEventListener("click", () => {
   document.getElementById("navProfile").click();
 });
 $("chatLogout").addEventListener("click", () => firebase.auth().signOut());
-$("chatFull").addEventListener("click", () => panel.classList.toggle("full"));
+$("chatFull").addEventListener("click", () => {
+  const box = () => {
+    const r = panel.getBoundingClientRect();
+    return { top:`${r.top}px`, left:`${r.left}px`, width:`${r.width}px`, height:`${r.height}px`,
+             right:"auto", bottom:"auto", borderRadius:getComputedStyle(panel).borderRadius };
+  };
+  const from = box();
+  panel.classList.toggle("full");
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches)
+    panel.animate([from, box()], { duration:380, easing:"cubic-bezier(.22,.8,.24,1)" });
+  list.scrollTop = list.scrollHeight;
+});
 
 function send(text, reply){
   const id = A.db.ref("messages").push().key;
