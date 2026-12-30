@@ -30,11 +30,12 @@ const themeToggle = document.getElementById("themeToggle");
 function setTheme(t){
   root.setAttribute("data-theme", t);
   themeToggle.textContent = t === "dark" ? "Light" : "Dark";
-  localStorage.setItem("aviary-theme", t);
 }
-setTheme(localStorage.getItem("aviary-theme") || "light");
+setTheme(localStorage.getItem("aviary-theme-pilihan") || "dark");
 themeToggle.addEventListener("click", () => {
-  setTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  setTheme(next);
+  localStorage.setItem("aviary-theme-pilihan", next);
 });
 
 /* ========================= RANDOM HERO ========================= */
