@@ -599,3 +599,17 @@ a:focus-visible,button:focus-visible,.member-card:focus-visible{outline-color:#c
 .chat-join{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:24px;text-align:center;}
 .chat-join input{flex:none;text-align:center;}
 .chat-panel .chat-enter{padding:12px;border-radius:999px;font-weight:600;background:rgba(255,227,135,.9);color:#2b2408;}
+
+/* kutipan balasan lebih tipis */
+.chat-panel .chat-quote{margin-bottom:3px;padding:1px 8px;font-size:.7rem;line-height:1.35;border-left-width:2px;border-radius:6px;}
+.chat-quote b{font-weight:500;}
+.chat-replybar{padding:2px 6px 2px 10px;font-size:.72rem;line-height:1.35;border-left-width:2px;border-radius:10px;}
+.chat-replybar b{font-weight:500;}
+
+/* panel membesar dari tombol Obrolan */
+.chat-panel{transform-origin:bottom right;animation:chatIn .32s cubic-bezier(.2,.9,.3,1.15);}
+.chat-panel.closing{animation:chatOut .2s ease-in forwards;pointer-events:none;}
+.chat-open{animation:chatIn .25s ease-out;transition:transform .15s;}
+.chat-open:active{transform:scale(.92);}
+@keyframes chatIn{from{opacity:0;transform:translateY(20px) scale(.6);}to{opacity:1;transform:none;}}
+@keyframes chatOut{to{opacity:0;transform:translateY(20px) scale(.6);}}

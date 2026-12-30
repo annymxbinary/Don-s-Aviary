@@ -1,9 +1,7 @@
 /* ================= RUANG OBROLAN ================= */
 (() => {
-/* Tempel URL Realtime Database Firebase di sini, contoh:
-   "https://nama-proyek-default-rtdb.asia-southeast1.firebasedatabase.app"
-   Kalau kosong: mode demo (pesan hanya terlihat di browser ini). */
-const DATABASE_URL = "https://dons-aviary-default-rtdb.asia-southeast1.firebasedatabase.app/";
+/* URL database diatur di config.js */
+const DATABASE_URL = window.AVIARY_DB_URL || "";
 
 const db = DATABASE_URL.replace(/\/$/, "");
 const NAME_KEY = "aviary-nama", DEMO_KEY = "aviary-chat-demo";
@@ -214,11 +212,23 @@ async function send(text, reply){
   if(!res.ok) throw new Error(res.status);
 }
 
+let closeTimer;
 function toggle(open){
-  panel.hidden = !open;
-  openBtn.hidden = open;
+  clearTimeout(closeTimer);
   openBtn.setAttribute("aria-expanded", open);
-  if(open){ connect(); showView(); list.scrollTop = list.scrollHeight; }
+  if(open){
+    panel.classList.remove("closing");
+    panel.hidden = false;
+    openBtn.hidden = true;
+    connect(); showView(); list.scrollTop = list.scrollHeight;
+    return;
+  }
+  panel.classList.add("closing");
+  closeTimer = setTimeout(() => {
+    panel.hidden = true;
+    panel.classList.remove("closing");
+    openBtn.hidden = false;
+  }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 200);
 }
 openBtn.addEventListener("click", () => toggle(true));
 $("chatClose").addEventListener("click", () => toggle(false));
