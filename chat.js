@@ -1,10 +1,5 @@
 /* ================= RUANG OBROLAN ================= */
 (() => {
-/* URL database diatur di config.js */
-const DATABASE_URL = window.AVIARY_DB_URL || "";
-
-const db = DATABASE_URL.replace(/\/$/, "");
-const NAME_KEY = "aviary-nama", DEMO_KEY = "aviary-chat-demo";
 const store = {
   get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
   set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
@@ -16,21 +11,17 @@ document.body.insertAdjacentHTML("beforeend", `
     <header class="chat-head">
       <h2>Obrolan umum</h2>
       <div>
-        <button id="chatRename" title="Ganti nama" aria-label="Ganti nama">⋯</button>
+        <button id="chatLogout" title="Keluar akun" aria-label="Keluar akun" hidden>⎋</button>
         <button id="chatClose" aria-label="Tutup obrolan">✕</button>
       </div>
     </header>
-    <form class="chat-join" id="chatJoin">
-      <p>Isi nama dulu untuk ikut ngobrol.</p>
-      <input id="chatName" maxlength="20" placeholder="Nama kamu" autocomplete="nickname" required>
-      <button class="chat-enter">Masuk obrolan</button>
-    </form>
     <div class="chat-list" id="chatList" aria-live="polite"></div>
     <p class="chat-status" id="chatStatus"></p>
     <div class="chat-replybar" id="chatReplyBar" hidden>
       <div><b id="replyName"></b><span id="replyText"></span></div>
       <button type="button" id="replyCancel" aria-label="Batal balas">✕</button>
     </div>
+    <button type="button" class="chat-google" id="chatLogin">Masuk dengan Google</button>
     <form class="chat-form" id="chatForm">
       <input id="chatText" maxlength="300" placeholder="Tulis pesan" autocomplete="off" aria-label="Tulis pesan">
       <button id="chatSend" aria-label="Kirim">↑</button>
@@ -39,17 +30,16 @@ document.body.insertAdjacentHTML("beforeend", `
 
 const $ = id => document.getElementById(id);
 const panel = $("chatPanel"), list = $("chatList"), status = $("chatStatus");
-const openBtn = $("chatOpen"), joinForm = $("chatJoin"), chatForm = $("chatForm");
-let name = store.get(NAME_KEY) || "";
+const openBtn = $("chatOpen"), loginBtn = $("chatLogin"), chatForm = $("chatForm");
+let user = null, db = null, auth = null;
 let messages = {}, connected = false;
 let replyTo = null, historyLoaded = false;
 const nodes = new Map();   // elemen pesan yang sudah dibuat
 
 function showView(){
-  joinForm.hidden = !!name;
-  list.hidden = chatForm.hidden = !name;
-  $("chatReplyBar").hidden = !name || !replyTo;
-  if(!panel.hidden) (name ? $("chatText") : $("chatName")).focus();
+  loginBtn.hidden = !!user;
+  chatForm.hidden = $("chatLogout").hidden = !user;
+  $("chatReplyBar").hidden = !user || !replyTo;
 }
 
 function setReply(target){
@@ -77,6 +67,11 @@ function createMessage(key, m){
   const meta = document.createElement("small");
   const jam = new Date(m.time).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
   meta.textContent = `${m.name} · ${jam}`;
+  if(m.photo){
+    const photo = document.createElement("img");
+    photo.src = m.photo; photo.alt = ""; photo.referrerPolicy = "no-referrer";
+    meta.prepend(photo);
+  }
 
   const row = document.createElement("div");
   row.className = "chat-row";
@@ -98,7 +93,7 @@ function createMessage(key, m){
   text.textContent = m.text;              // textContent: aman dari kode sisipan
   bubble.appendChild(text);
 
-  const reply = () => setReply({ id:key, name:m.name, text:Array.from(m.text).slice(0,80).join("") });
+  const reply = () => user && setReply({ id:key, name:m.name, text:Array.from(m.text).slice(0,80).join("") });
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "chat-reply";
@@ -142,10 +137,11 @@ function render(){
       nodes.set(k, item);
       if(historyLoaded){ item.classList.add("new"); hasNew = true; }
     }
-    item.classList.toggle("mine", m.name === name);
+    item.classList.toggle("mine", !!user && m.uid === user.uid);
     /* nama & jam hanya di pesan pertama dari orang yang sama */
-    item.classList.toggle("grouped", m.name === previous);
-    previous = m.name;
+    const sender = m.uid || m.name;
+    item.classList.toggle("grouped", sender === previous);
+    previous = sender;
     return item;
   });
   nodes.forEach((_, k) => { if(!keys.includes(k)) nodes.delete(k); });
@@ -160,56 +156,68 @@ function render(){
   if(nearBottom && hasNew) list.scrollTo({ top:list.scrollHeight, behavior:"smooth" });
 }
 
-function loadDemo(){
-  try{ messages = JSON.parse(store.get(DEMO_KEY)) || {}; }catch(e){ messages = {}; }
-  render();
-  historyLoaded = true;
-}
+const SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
+const loadScript = file => new Promise((ok, fail) => {
+  const s = document.createElement("script");
+  s.src = SDK + file; s.onload = ok; s.onerror = () => { s.remove(); fail(); };
+  document.head.appendChild(s);
+});
 
-/* sambungkan hanya saat obrolan pertama kali dibuka */
-function connect(){
+/* Firebase baru dimuat saat obrolan pertama kali dibuka */
+async function connect(){
   if(connected) return;
   connected = true;
-  if(!db){
-    status.textContent = "Mode demo: pesan hanya tersimpan di browser ini.";
-    loadDemo();
-    window.addEventListener("storage", e => { if(e.key === DEMO_KEY) loadDemo(); });
+  loginBtn.disabled = true;
+  status.textContent = "Menghubungkan…";
+  try{
+    await loadScript("firebase-app-compat.js");
+    await loadScript("firebase-auth-compat.js");
+    await loadScript("firebase-database-compat.js");
+    if(!firebase.apps.length) firebase.initializeApp(window.AVIARY_FIREBASE);
+    auth = firebase.auth();
+    db = firebase.database();
+  }catch(err){
+    connected = false;
+    status.textContent = "Gagal terhubung. Tutup lalu buka lagi obrolannya.";
     return;
   }
-  render();
-  const source = new EventSource(`${db}/messages.json?orderBy="$key"&limitToLast=100`);
-  const apply = e => {
-    const { path, data } = JSON.parse(e.data);
-    if(path === "/"){
-      if(e.type === "put") messages = data || {};
-      else Object.assign(messages, data);
-    }else{
-      const key = path.split("/")[1];
-      if(data === null) delete messages[key];
-      else if(path.split("/").length === 2) messages[key] = data;
-    }
+  status.textContent = "";
+  loginBtn.disabled = false;
+  auth.onAuthStateChanged(u => {
+    user = u;
+    if(!u) setReply(null);
+    showView();
+    if(historyLoaded) render();
+  });
+  db.ref("messages").limitToLast(100).on("value", snap => {
+    messages = snap.val() || {};
     render();
     historyLoaded = true;
-  };
-  source.addEventListener("put", apply);
-  source.addEventListener("patch", apply);
-  source.onopen = () => status.textContent = "";
-  source.onerror = () => status.textContent = "Koneksi terputus, mencoba lagi…";
+  }, () => status.textContent = "Pesan tidak bisa dimuat. Cek Rules database.");
 }
 
-async function send(text, reply){
-  if(!db){
-    loadDemo();
-    messages[`${Date.now()}-${Math.random().toString(36).slice(2,6)}`] = { name, text, time: Date.now(), ...(reply && { reply }) };
-    store.set(DEMO_KEY, JSON.stringify(messages));
-    render();
-    return;
+loginBtn.addEventListener("click", async () => {
+  if(!auth) return;
+  status.textContent = "";
+  try{
+    await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+  }catch(err){
+    status.textContent =
+      err.code === "auth/unauthorized-domain" ? "Domain ini belum didaftarkan di Firebase." :
+      err.code === "auth/popup-blocked" ? "Popup diblokir. Izinkan popup lalu coba lagi." :
+      `Login gagal (${err.code}).`;
   }
-  const res = await fetch(`${db}/messages.json`, {
-    method: "POST",
-    body: JSON.stringify({ name, text, time: { ".sv": "timestamp" }, ...(reply && { reply }) })
-  });
-  if(!res.ok) throw new Error(res.status);
+});
+$("chatLogout").addEventListener("click", () => auth.signOut());
+
+/* pesan + waktu kirim ditulis sekaligus, supaya Rules bisa memaksa cooldown */
+function send(text, reply){
+  const id = db.ref("messages").push().key;
+  const time = firebase.database.ServerValue.TIMESTAMP;
+  const message = { uid:user.uid, name:user.displayName || "Tanpa nama", text, time };
+  if(user.photoURL) message.photo = user.photoURL;
+  if(reply) message.reply = reply;
+  return db.ref().update({ [`messages/${id}`]: message, [`users/${user.uid}/lastSent`]: time });
 }
 
 let closeTimer;
@@ -237,22 +245,6 @@ panel.addEventListener("keydown", e => {
   if(replyTo) setReply(null); else toggle(false);
 });
 
-joinForm.addEventListener("submit", e => {
-  e.preventDefault();
-  const value = $("chatName").value.trim();
-  if(!value) return;
-  name = value;
-  store.set(NAME_KEY, name);
-  showView();
-  render();
-  list.scrollTop = list.scrollHeight;
-});
-$("chatRename").addEventListener("click", () => {
-  $("chatName").value = name;
-  name = "";
-  showView();
-});
-
 /* ---------- cooldown 3 detik ---------- */
 const COOLDOWN = 3000, SENT_KEY = "aviary-chat-terakhir";
 const sendBtn = $("chatSend");
@@ -269,7 +261,7 @@ function showCooldown(){
 chatForm.addEventListener("submit", async e => {
   e.preventDefault();
   const input = $("chatText"), text = input.value.trim();
-  if(!text || remaining() > 0) return;   // teks tetap ada, kirim setelah hitungan habis
+  if(!user || !text || remaining() > 0) return;   // teks tetap ada, kirim setelah hitungan habis
   const reply = replyTo;
   store.set(SENT_KEY, Date.now());
   showCooldown();
@@ -277,7 +269,7 @@ chatForm.addEventListener("submit", async e => {
   setReply(null);
   try{
     await send(text, reply);
-    if(db) status.textContent = "";
+    status.textContent = "";
     list.scrollTo({ top:list.scrollHeight, behavior:"smooth" });
   }catch(err){
     input.value = text;

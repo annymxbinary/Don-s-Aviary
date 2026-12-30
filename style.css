@@ -613,3 +613,9 @@ a:focus-visible,button:focus-visible,.member-card:focus-visible{outline-color:#c
 .chat-open:active{transform:scale(.92);}
 @keyframes chatIn{from{opacity:0;transform:translateY(20px) scale(.6);}to{opacity:1;transform:none;}}
 @keyframes chatOut{to{opacity:0;transform:translateY(20px) scale(.6);}}
+
+/* login Google */
+.chat-panel .chat-google{margin:10px 14px 14px;padding:12px;border-radius:999px;font-weight:600;background:rgba(255,227,135,.9);color:#2b2408;}
+.chat-google:disabled{opacity:.55;}
+.chat-msg small img{width:18px;height:18px;border-radius:50%;margin-right:5px;vertical-align:middle;}
+.chat-msg.mine small img{display:none;}
